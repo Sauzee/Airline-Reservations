@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SkyJet Airline Reservation</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f0f4f8;
+}
+
+header {
+  background: #0b3d91;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+
+.container {
+  width: 90%;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+  color: #0b3d91;
+}
+
+.seat-map {
+  display: grid;
+  grid-template-columns: repeat(6, 45px);
+  gap: 10px;
+  justify-content: center;
+}
+
+.seat {
+  width: 45px;
+  height: 45px;
+  background: #ccc;
+  text-align: center;
+  line-height: 45px;
+  cursor: pointer;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.selected {
+  background: green;
+  color: white;
+}
+
+.booked {
+  background: red;
+  color: white;
+  cursor: not-allowed;
+}
+
+button {
+  background: #0b3d91;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #062a63;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0 15px;
+}
+
+.legend {
+  text-align: center;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>✈️ SkyJet Airline Reservation</h1>
+</header>
+
+<div class="container">
+
+<div class="card">
+  <h2>Select Flight</h2>
+  <select id="flight">
+    <option value="3000">Manila to Cebu - ₱3000</option>
+    <option value="4500">Manila to Davao - ₱4500</option>
+    <option value="2500">Manila to Baguio - ₱2500</option>
+  </select>
+</div>
+
+<div class="card">
+  <h2>Select Seat</h2>
+  <div class="seat-map" id="seatMap"></div>
+
+  <div class="legend">
+    🟩 Selected | ⬜ Available | 🟥 Booked (+₱500 for front rows)
+  </div>
+</div>
+
+<div class="card">
+  <h2>Passenger Information</h2>
+  <input type="text" id="name" placeholder="Full Name">
+  <input type="number" id="age" placeholder="Age">
+  <select id="gender">
+    <option value="">Select Gender</option>
+    <option>Male</option>
+    <option>Female</option>
+  </select>
+  <input type="text" id="contact" placeholder="Contact Number">
+  <input type="email" id="email" placeholder="Email Address">
+</div>
+
+<div class="card">
+  <button onclick="book()">Confirm Booking</button>
+</div>
+
+<div class="card">
+  <h2>Booking Summary</h2>
+  <div id="summary">No booking yet.</div>
+</div>
+
+</div>
+
+<script>
+const seatMap = document.getElementById('seatMap');
+let selectedSeat = "";
+let seatPrice = 0;
+
+// Pre-booked seats (simulate real system)
+const bookedSeats = ["A1","A2","B3","C4","D2","E5"];
+
+const rows = ['A','B','C','D','E','F'];
+
+rows.forEach((row, rowIndex) => {
+  for(let i = 1; i <= 6; i++){
+    const seat = document.createElement('div');
+    const seatCode = row + i;
+
+    seat.classList.add('seat');
+    seat.innerText = seatCode;
+
+    // Mark booked seats
+    if(bookedSeats.includes(seatCode)){
+      seat.classList.add('booked');
+    }
+
+    seat.addEventListener('click', () => {
+      if(seat.classList.contains('booked')) return;
+
+      document.querySelectorAll('.seat').forEach(s => s.classList.remove('selected'));
+      seat.classList.add('selected');
+      selectedSeat = seatCode;
+
+      // Front rows (A & B) = +500
+      seatPrice = (rowIndex <= 1) ? 500 : 0;
+    });
+
+    seatMap.appendChild(seat);
+  }
+});
+
+function book(){
+  const name = document.getElementById('name').value;
+  const age = document.getElementById('age').value;
+  const gender = document.getElementById('gender').value;
+  const contact = document.getElementById('contact').value;
+  const email = document.getElementById('email').value;
+  const flightPrice = parseInt(document.getElementById('flight').value);
+
+  if(!name || !age || !gender || !contact || !email || !selectedSeat){
+    alert("Please complete all details!");
+    return;
+  }
+
+  const total = flightPrice + seatPrice;
+
+  document.getElementById('summary').innerHTML = `
+    <b>Name:</b> ${name}<br>
+    <b>Age:</b> ${age}<br>
+    <b>Gender:</b> ${gender}<br>
+    <b>Contact:</b> ${contact}<br>
+    <b>Email:</b> ${email}<br><br>
+    <b>Seat:</b> ${selectedSeat}<br>
+    <b>Seat Fee:</b> ₱${seatPrice}<br><br>
+    <b>Total Price:</b> ₱${total}
+  `;
+}
+</script>
+
+</body>
+</html>
